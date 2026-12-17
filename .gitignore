@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+publish/
+artifacts/
+*.user
+*.suo
+
+# IDE
+.vs/
+.idea/
+.vscode/
+
+# Runtime data created next to the exe
+data/
+logs/
+
+# Local tools and temporary files
+.tools/
+*.part-*
+*.tmp
+
+# Local database dumps may contain sensitive data
+*.dump
+*.sql
+
+# OS files
+Thumbs.db
+.DS_Store

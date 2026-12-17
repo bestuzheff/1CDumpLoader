@@ -1,0 +1,248 @@
+<Window x:Class="OneCDumpLoader.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="1С: загрузка базы из дампа PostgreSQL"
+        Width="1160" Height="840" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Background="{StaticResource WindowBgBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        AllowDrop="True" Drop="Window_Drop" PreviewDragOver="Window_PreviewDragOver"
+        Loaded="MainWindow_Loaded" Closed="MainWindow_Closed">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Border Grid.Row="0" Background="#17365E" Padding="26,16">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="Загрузка базы 1С из дампа PostgreSQL"
+                               Foreground="White" FontSize="22" FontWeight="SemiBold"/>
+                    <TextBlock Text="Удаление текущей базы → восстановление из файла pg_dump → регистрация в кластере 1С"
+                               Foreground="#C5D6EE" FontSize="13" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Button x:Name="SettingsButton" Content="Настройки" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Style="{StaticResource HeaderButtonStyle}" Click="SettingsButton_Click"/>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="22,16,22,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.02*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.12*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Левая колонка: выбор базы и дамп -->
+                <StackPanel Grid.Column="0">
+                    <!-- 1. Выбор базы -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="1. База для загрузки" Style="{StaticResource CardTitleStyle}"/>
+                            <TextBlock Text="Выберите информационную базу из кластера 1С — параметры подставятся автоматически."
+                                       Foreground="{StaticResource MutedBrush}" Margin="0,-5,0,12" TextWrapping="Wrap"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Кластер" Style="{StaticResource FieldLabelStyle}"/>
+                                <ComboBox x:Name="ClusterCombo" Grid.Row="0" Grid.Column="1" Margin="0,0,8,8"
+                                          Style="{StaticResource BaseComboBoxStyle}" DisplayMemberPath="Name"
+                                          SelectionChanged="ClusterCombo_SelectionChanged"/>
+                                <Button x:Name="RefreshButton" Grid.Row="0" Grid.Column="2" Content="Обновить"
+                                        ToolTip="Обновить список кластеров и информационных баз"
+                                        Style="{StaticResource CompactButtonStyle}" Click="RefreshButton_Click"/>
+
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Информационная база" Style="{StaticResource FieldLabelStyle}"/>
+                                <ComboBox x:Name="InfobaseCombo" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                          Style="{StaticResource BaseComboBoxStyle}" DisplayMemberPath="Name"
+                                          SelectionChanged="InfobaseCombo_SelectionChanged"/>
+                            </Grid>
+
+                            <TextBlock x:Name="DetailsSummaryText" Margin="0,11,0,0" Foreground="#334155"
+                                       TextWrapping="Wrap" Text="Список ещё не загружен."/>
+                            <TextBlock x:Name="CatalogStatusText" Margin="0,6,0,0" Foreground="{StaticResource WarnBrush}"
+                                       TextWrapping="Wrap" Visibility="Collapsed"/>
+
+                            <Expander x:Name="ManualExpander" Header="Параметры регистрации (можно изменить вручную)"
+                                      Margin="0,8,0,0" Foreground="#475569" FontWeight="SemiBold">
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="190"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Имя ИБ в 1С" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="NameBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="База PostgreSQL" Style="{StaticResource FieldLabelStyle}"/>
+                                    <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="DbNameBox" Style="{StaticResource BaseTextBoxStyle}"/>
+                                        <Button Grid.Column="1" Content="Выбрать…" Margin="8,0,0,0"
+                                                ToolTip="Выбрать существующую базу данных из PostgreSQL"
+                                                Style="{StaticResource CompactButtonStyle}" Click="PickDatabase_Click"/>
+                                    </Grid>
+
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Сервер БД (для 1С)" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="DbServerBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Локаль" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="LocaleBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Описание" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBox x:Name="DescrBox" Grid.Row="4" Grid.Column="1" Style="{StaticResource BaseTextBoxStyle}"/>
+                                </Grid>
+                            </Expander>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 2. Дамп -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="2. Файл дампа для загрузки" Style="{StaticResource CardTitleStyle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="DumpPathBox" Style="{StaticResource BaseTextBoxStyle}"
+                                         TextChanged="DumpPathBox_TextChanged"/>
+                                <Button x:Name="BrowseButton" Grid.Column="1" Content="Обзор…" Margin="10,0,0,0"
+                                        Style="{StaticResource SecondaryButtonStyle}" Click="BrowseButton_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="DumpInfoText" Margin="0,8,0,0" Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap"
+                                       Text="Файл не выбран. Поддерживаются архив pg_dump (custom/tar) и текстовый SQL-скрипт."/>
+                            <TextBlock Text="Файл можно перетащить мышью в окно программы."
+                                       FontSize="11.5" Foreground="#94A3B8" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Ручное создание дампа -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Создать дамп базы" Style="{StaticResource CardTitleStyle}"/>
+                            <TextBlock Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,-5,0,10"
+                                       Text="Ручной экспорт выбранной базы PostgreSQL через pg_dump.exe. Перед загрузкой дампа не запускается; база при экспорте не изменяется."/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="DumpFormatCombo" Style="{StaticResource BaseComboBoxStyle}"
+                                          DisplayMemberPath="Title"/>
+                                <Button x:Name="CreateDumpButton" Grid.Column="1" Content="Сделать дамп…"
+                                        Margin="10,0,0,0" Style="{StaticResource SecondaryButtonStyle}"
+                                        Click="CreateDumpButton_Click"/>
+                            </Grid>
+                            <ProgressBar x:Name="DumpProgressBar" Height="4" IsIndeterminate="True" Visibility="Collapsed"
+                                         Margin="0,9,0,0" Foreground="{StaticResource AccentBrush}"
+                                         Background="#DBEAFE" BorderThickness="0"/>
+                            <TextBlock x:Name="DumpStatusText" Margin="0,8,0,0" FontSize="12.5"
+                                       TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Правая колонка: выполнение и журнал -->
+                <StackPanel Grid.Column="2">
+                    <!-- 3. Выполнение -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="3. Выполнение" Style="{StaticResource CardTitleStyle}"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Foreground="#7C2D12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,14,0"
+                                           Text="Текущая база будет удалена из 1С и PostgreSQL, затем создана заново из дампа. Действие необратимо; автоматическая резервная копия не создаётся."/>
+                                <Button x:Name="LoadButton" Grid.Column="1" Content="Загрузить дамп"
+                                        Style="{StaticResource PrimaryButtonStyle}" Click="LoadButton_Click"/>
+                            </Grid>
+
+                            <ProgressBar x:Name="RunProgressBar" Height="4" IsIndeterminate="True" Visibility="Collapsed"
+                                         Margin="0,6,0,8" Foreground="{StaticResource AccentBrush}"
+                                         Background="#DBEAFE" BorderThickness="0"/>
+
+                            <ItemsControl x:Name="StagesList" ItemsSource="{Binding Stages}" Margin="0,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{Binding RowBackground}" CornerRadius="8" Padding="11,8" Margin="0,2">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Glyph}" FontSize="16" FontWeight="Bold"
+                                                           Foreground="{Binding StateBrush}" VerticalAlignment="Center"
+                                                           HorizontalAlignment="Left"/>
+                                                <StackPanel Grid.Column="1" Margin="6,0,10,0">
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                               Foreground="#1E293B" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Detail}" Foreground="#475569"
+                                                               FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding Detail}" Value="">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="2" Text="{Binding StatusText}"
+                                                           Foreground="{Binding StateBrush}" FontWeight="SemiBold"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Журнал -->
+                    <Border Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <TextBlock Text="Журнал" Style="{StaticResource CardTitleStyle}"/>
+                            <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                                     Height="150" VerticalScrollBarVisibility="Auto"
+                                     Background="{StaticResource LogBgBrush}" Foreground="#1E293B"
+                                     BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                                     Padding="10,8" FontFamily="Consolas" FontSize="12"/>
+                            <TextBlock x:Name="LogPathText" Margin="0,6,0,0" FontSize="11.5" Foreground="#94A3B8"
+                                       TextWrapping="Wrap" Text="Подробный журнал сохраняется в %LOCALAPPDATA%\1CDumpLoader\logs"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

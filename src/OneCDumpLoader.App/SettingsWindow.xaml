@@ -1,0 +1,145 @@
+<Window x:Class="OneCDumpLoader.App.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Настройки"
+        Width="860" Height="760" MinWidth="760" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Background="{StaticResource WindowBgBrush}"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="22,20,22,10">
+                <!-- 1С -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="1С:Предприятие" Style="{StaticResource CardTitleStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Папка bin платформы 1С" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="PlatformBinBox" Grid.Row="0" Grid.Column="1" Margin="0,0,8,8" Style="{StaticResource BaseTextBoxStyle}"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="Обзор…" Margin="0,0,8,8" Style="{StaticResource CompactButtonStyle}" Click="BrowsePlatform_Click"/>
+                            <Button Grid.Row="0" Grid.Column="3" Content="Авто" Margin="0,0,0,8" Style="{StaticResource CompactButtonStyle}" Click="AutoPlatform_Click"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Адрес агента кластера" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="AgentBox" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Порт RAS" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="RasPortBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Width="100" HorizontalAlignment="Left" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Администратор кластера 1С: пользователь" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="ClusterUserBox" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Администратор кластера 1С: пароль" Style="{StaticResource FieldLabelStyle}"/>
+                            <PasswordBox x:Name="ClusterPasswordBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8" Style="{StaticResource BasePasswordBoxStyle}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Администратор ИБ (1С): пользователь" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="IbUserBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Администратор ИБ (1С): пароль" Style="{StaticResource FieldLabelStyle}"/>
+                            <PasswordBox x:Name="IbPasswordBox" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8" Style="{StaticResource BasePasswordBoxStyle}"/>
+
+                            <TextBlock Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,4"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                                       Text="Администратор ИБ — это пользователь 1С с правами администратора (обычно «Администратор»). Он нужен для чтения параметров ИБ и её удаления. Администратор кластера нужен для изменения списка информационных баз."/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- PostgreSQL -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="PostgreSQL" Style="{StaticResource CardTitleStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Сервер" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="PgHostBox" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Порт" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="PgPortBox" Grid.Row="1" Grid.Column="1" Width="100" HorizontalAlignment="Left" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Пользователь PostgreSQL" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="PgUserBox" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Пароль пользователя PostgreSQL" Style="{StaticResource FieldLabelStyle}"/>
+                            <PasswordBox x:Name="PgPasswordBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BasePasswordBoxStyle}"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Служебная база (для подключения)" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="MaintenanceDbBox" Grid.Row="4" Grid.Column="1" Margin="0,0,0,8" Style="{StaticResource BaseTextBoxStyle}"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="1" Margin="0,0,0,4"
+                                       Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                                       Text="Пользователь должен иметь право удалять и создавать базы данных. Он же будет указан пользователем БД при регистрации информационной базы в 1С; его пароль будет передан 1С."/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- PostgreSQL tools -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Утилиты PostgreSQL" Style="{StaticResource CardTitleStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="260"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Папка bin PostgreSQL" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="PgBinBox" Grid.Column="1" Margin="0,0,8,0" Style="{StaticResource BaseTextBoxStyle}"/>
+                            <Button Grid.Column="2" Content="Обзор…" Margin="0,0,8,0" Style="{StaticResource CompactButtonStyle}" Click="BrowsePg_Click"/>
+                            <Button Grid.Column="3" Content="Авто" Style="{StaticResource CompactButtonStyle}" Click="AutoPg_Click"/>
+                        </Grid>
+                        <TextBlock Margin="0,10,0,0" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                                   Text="Нужны pg_dump.exe (ручное создание дампа), pg_restore.exe (восстановление архива) и psql.exe (восстановление SQL-дампа) из комплекта PostgreSQL."/>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Margin="4,0,0,6" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap"
+                           Text="Пароли сохраняются на диске в зашифрованном виде (Windows DPAPI, только для вашей учётной записи Windows)."/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0" Padding="22,12">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Отмена" IsCancel="True" MinWidth="100" Style="{StaticResource SecondaryButtonStyle}"/>
+                <Button Content="Сохранить" IsDefault="True" MinWidth="120" Margin="10,0,0,0" Style="{StaticResource PrimaryButtonStyle}" Click="SaveButton_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
