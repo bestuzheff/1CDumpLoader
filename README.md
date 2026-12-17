@@ -9,8 +9,17 @@ WPF-утилита для Windows, которая помогает разраб�
 
 [![CI](https://github.com/bestuzheff/1CDumpLoader/actions/workflows/ci.yml/badge.svg)](https://github.com/bestuzheff/1CDumpLoader/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/bestuzheff/1CDumpLoader)](https://github.com/bestuzheff/1CDumpLoader/releases/latest)
 
 > **Внимание.** Загрузка дампа — необратимая операция: выбранная база удаляется из кластера 1С и из PostgreSQL и создаётся заново. Автоматическая резервная копия не делается. Если копия нужна — заранее сделайте её кнопкой «Сделать дамп…» или другим способом.
+
+## Скачать
+
+Готовые сборки публикуются в разделе **[Releases](https://github.com/bestuzheff/1CDumpLoader/releases/latest)**. Для Windows x64 там лежит портативный архив `1CDumpLoader-vX.Y.Z-win-x64.zip` (self-contained, .NET Runtime не нужен) и файл контрольных сумм `SHA256SUMS.txt`.
+
+1. Скачайте и распакуйте архив целиком в папку с правом записи — рядом с exe должны остаться все DLL из архива.
+2. Запустите `1CDumpLoader.exe`.
+3. При первом запуске откроются «Настройки»: укажите учётные записи 1С и PostgreSQL, пути к утилитам определятся автоматически.
 
 ## Возможности
 
@@ -177,6 +186,11 @@ flowchart TD
 │   ├── app-icon-256.png
 │   ├── app-icon-1024.png
 │   └── app-icon-preview.png
+├── docs/
+│   ├── RELEASING.md                как выпускать релизы
+│   └── releases/v1.0.0.md          заметки к релизу
+├── scripts/
+│   └── build-release.ps1           сборка zip и SHA256SUMS
 ├── src/
 │   ├── OneCDumpLoader.Core/      логика: 1С (rac/RAS), PostgreSQL, дампы, настройки
 │   └── OneCDumpLoader.App/       WPF-интерфейс; Assets/app.ico
@@ -184,6 +198,7 @@ flowchart TD
 │   └── OneCDumpLoader.Core.Tests/ консольный набор тестов
 ├── .gitignore
 ├── 1CDumpLoader.sln
+├── CHANGELOG.md
 ├── LICENSE
 └── README.md
 ```
@@ -199,6 +214,10 @@ dotnet run --project tests/OneCDumpLoader.Core.Tests/OneCDumpLoader.Core.Tests.c
 Юнит-тесты покрывают разбор вывода `rac`, определение формата дампа, имя файла дампа по умолчанию, построение SQL `CREATE DATABASE`, хранилище настроек (DPAPI) и поиск утилит. В CI (`.github/workflows/ci.yml`) выполняется сборка решения и эти тесты на `windows-latest`.
 
 В тестовом проекте также есть live-проверки, которые включаются аргументами `--live`, `--pg-live 55432 <папка>` и `--pg-dump-live 55432 <папка>`. Они требуют локальный стенд (1С 8.5.1.1529 / временный PostgreSQL 17.7) и в CI не запускаются. При разработке на них проверялись: чтение списка кластеров и ИБ через `ras.exe`, `DROP DATABASE ... WITH (FORCE)` при открытой сессии, пересоздание БД с метаданными, восстановление custom и plain SQL дампов, создание дампов через `pg_dump` и сохранность существующего файла при ошибке.
+
+## Релизы
+
+История изменений — в [CHANGELOG.md](CHANGELOG.md). Порядок сборки и публикации новой версии описан в [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Лицензия
 
